@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order – Spice Blaze Cassava Crisps</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/x-icon" href="SPICE BLAZE.jpg">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    .order-hero { background: linear-gradient(135deg, var(--crimson-dk), #3D0000); padding: 4rem 2rem 2rem; text-align: center; }
+    .order-hero h1 { color: var(--gold); font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .order-hero p  { color: rgba(255,255,255,0.75); }
+
+    .order-layout { display: grid; grid-template-columns: 1fr 400px; gap: 2rem; max-width: 1100px; margin: -20px auto 0; padding: 0 2rem 4rem; }
+    @media(max-width:900px){ .order-layout { grid-template-columns: 1fr; } }
+
+    .order-panel { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-md); padding: 2rem; }
+    .panel-title { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; color: var(--crimson-dk); margin-bottom: 1.5rem; font-family: 'Playfair Display', serif; font-weight: 700; }
+
+    /* Products selector */
+    .product-select-item { display: flex; align-items: center; gap: 12px; padding: 14px; border: 2px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 0.8rem; transition: border-color 0.2s; cursor: pointer; }
+    .product-select-item.selected { border-color: var(--crimson); background: rgba(139,0,0,0.04); }
+    .product-select-item .psi-icon { font-size: 2rem; flex-shrink: 0; }
+    .product-select-item .psi-info { flex: 1; }
+    .product-select-item .psi-info h4 { font-size: 0.92rem; margin-bottom: 2px; }
+    .product-select-item .psi-info small { color: var(--mid-gray); font-size: 0.78rem; }
+    .product-select-item .psi-price { font-weight: 800; color: var(--crimson); font-size: 1rem; margin-right: 8px; }
+    .psi-qty { display: flex; align-items: center; border: 2px solid var(--border); border-radius: 50px; overflow: hidden; }
+    .psi-qty button { background: none; border: none; padding: 5px 10px; cursor: pointer; font-size: 1rem; font-weight: 800; color: var(--crimson); }
+    .psi-qty input { width: 32px; text-align: center; border: none; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem; }
+
+    /* Order Summary */
+    .order-summary-sticky { position: sticky; top: 90px; }
+    .summary-row { display: flex; justify-content: space-between; font-size: 0.9rem; padding: 6px 0; }
+    .summary-row.total { font-size: 1.1rem; font-weight: 800; color: var(--crimson); border-top: 2px solid var(--border); padding-top: 12px; margin-top: 8px; }
+    .summary-item-line { background: var(--cream); border-radius: 6px; padding: 8px 12px; font-size: 0.85rem; margin-bottom: 6px; display: flex; justify-content: space-between; }
+
+    /* Receipt */
+    .receipt-section { display: none; }
+    .receipt-section.show { display: block; }
+    #receipt-paper {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: var(--radius);
+      padding: 2rem;
+      font-family: 'Nunito', sans-serif;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .receipt-header { background: var(--crimson-dk); color: #fff; padding: 1.5rem; border-radius: 10px; text-align: center; margin-bottom: 1.5rem; }
+    .receipt-header h2 { color: var(--gold); font-size: 1.6rem; margin-bottom: 0.2rem; }
+    .receipt-header small { opacity: 0.75; font-size: 0.8rem; }
+    .receipt-order-id { background: var(--cream); border: 2px dashed var(--gold); border-radius: 8px; text-align: center; padding: 1rem; margin-bottom: 1.2rem; }
+    .receipt-order-id .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--mid-gray); }
+    .receipt-order-id .id { font-size: 1.6rem; font-weight: 900; color: var(--crimson-dk); font-family: 'Playfair Display', serif; }
+    .receipt-customer { margin-bottom: 1.2rem; }
+    .receipt-customer .rc-row { display: flex; gap: 8px; margin-bottom: 5px; font-size: 0.88rem; }
+    .receipt-customer .rc-row strong { min-width: 80px; color: var(--mid-gray); }
+    .receipt-items table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-bottom: 1.2rem; }
+    .receipt-items th { background: var(--crimson-dk); color: #fff; padding: 8px 10px; font-size: 0.75rem; }
+    .receipt-items td { padding: 8px 10px; border-bottom: 1px solid #f0e8e0; }
+    .receipt-totals { text-align: right; }
+    .receipt-totals .rt-row { display: flex; justify-content: flex-end; gap: 2rem; margin-bottom: 4px; font-size: 0.9rem; }
+    .receipt-totals .grand { font-size: 1.1rem; font-weight: 900; color: var(--crimson-dk); border-top: 2px solid var(--crimson-dk); padding-top: 8px; margin-top: 6px; }
+    .receipt-footer-msg { text-align: center; background: var(--cream); border-radius: 8px; padding: 1rem; margin-top: 1.2rem; }
+    .receipt-footer-msg p { color: var(--mid-gray); font-size: 0.82rem; }
+    .receipt-footer-msg strong { color: var(--crimson-dk); font-size: 1.1rem; }
+    .order-status-icon { font-size: 5rem; text-align: center; margin-bottom: 1rem; }
+    .step-indicator { display: flex; gap: 0; margin-bottom: 2rem; }
+    .step { flex: 1; text-align: center; }
+    .step-circle { width: 32px; height: 32px; border-radius: 50%; background: var(--border); margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 800; color: var(--mid-gray); position: relative; }
+    .step-circle.done { background: var(--success); color: #fff; }
+    .step-circle.active { background: var(--crimson); color: #fff; }
+    .step label { font-size: 0.72rem; color: var(--mid-gray); font-weight: 700; }
+    .step-line { flex: 1; height: 2px; background: var(--border); margin-top: 15px; }
+    .step-line.done { background: var(--success); }
+  </style>
+</head>
+<body>
+<!-- NAV -->
+<nav class="navbar">
+  <div class="nav-logo">
+    <img src="1777753162276_SPICE_BLAZE__1_.jpg" alt="Spice Blaze" onerror="this.style.display='none'">
+    <span>SPICE BLAZE</span>
+  </div>
+  <div class="nav-links" id="nav-menu">
+    <a href="index.html">Home</a>
+    <a href="order.html" class="active">Order Now</a>
+    <a href="reviews.html">Reviews</a>
+    <a id="nav-login" href="login.html" class="btn-nav">Login</a>
+    <div class="nav-user" id="nav-user">
+      <span id="nav-username" style="color:var(--gold);font-weight:700;font-size:0.9rem;"></span>
+      <a href="#" onclick="logout()" class="btn btn-sm btn-outline" style="margin-left:8px;">Logout</a>
+    </div>
+  </div>
+  <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- HERO -->
+<div class="order-hero">
+  <h1>🛒 Place Your Order</h1>
+  <p>Select your flavours, fill in your details, and connect via WhatsApp instantly</p>
+</div>
+
+<div class="order-layout">
+  <!-- LEFT: ORDER FORM -->
+  <div>
+    <!-- STEP 1: Products -->
+    <div class="order-panel" style="margin-bottom:1.5rem;" id="step-products">
+      <div class="panel-title">🧀 Step 1 — Choose Your Flavours</div>
+      <div id="product-selector">
+        <div style="text-align:center;padding:2rem;color:var(--mid-gray);"><div class="spinner" style="border-top-color:var(--crimson);border-color:rgba(139,0,0,0.2);margin:0 auto;"></div><p style="margin-top:1rem;">Loading products...</p></div>
+      </div>
+    </div>
+
+    <!-- STEP 2: Customer Details -->
+    <div class="order-panel" id="step-details">
+      <div class="panel-title">👤 Step 2 — Your Details</div>
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" id="cust-name" placeholder="e.g. Nimal Perera" />
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="cust-email" placeholder="nimal@email.com" />
+      </div>
+      <div class="form-group">
+        <label>Phone Number (WhatsApp) *</label>
+        <input type="tel" id="cust-phone" placeholder="+94 77 123 4567" />
+      </div>
+      <div class="form-group">
+        <label>Delivery Address *</label>
+        <textarea id="cust-address" rows="3" placeholder="Street, City, Province..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Special Notes (optional)</label>
+        <textarea id="cust-notes" rows="2" placeholder="Any special requests..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: ORDER SUMMARY -->
+  <div>
+    <div class="order-summary-sticky">
+      <div class="order-panel" id="panel-summary">
+        <div class="panel-title">📋 Order Summary</div>
+        <div id="summary-items">
+          <p style="color:var(--mid-gray);font-size:0.88rem;">No items selected yet.</p>
+        </div>
+        <div class="summary-row"><span>Subtotal</span><span id="s-subtotal">LKR 0.00</span></div>
+        <div class="summary-row"><span>Delivery</span><span id="s-delivery">LKR 200.00</span></div>
+        <div class="summary-row total"><span>Total</span><span id="s-total">LKR 200.00</span></div>
+        <p style="font-size:0.78rem;color:var(--mid-gray);margin:8px 0 16px;">Free delivery on orders over LKR 1,500</p>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" id="place-order-btn" onclick="placeOrder()">
+          Place Order & Connect WhatsApp 🌶️
+        </button>
+      </div>
+
+      <!-- My Orders (if logged in) -->
+      <div class="order-panel" style="margin-top:1.5rem;" id="my-orders-panel" style="display:none;">
+        <div class="panel-title">📦 My Recent Orders</div>
+        <div id="my-orders-list"><p style="color:var(--mid-gray);font-size:0.85rem;">Loading...</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS SECTION -->
+<div class="receipt-section" id="receipt-section">
+  <div style="max-width:600px;margin:0 auto;padding:2rem;">
+    <div style="text-align:center;margin-bottom:2rem;">
+      <div class="order-status-icon">🎉</div>
+      <h2 style="color:var(--crimson-dk);font-size:2rem;">Order Placed!</h2>
+      <p style="color:var(--mid-gray);">Your order has been received. Connect on WhatsApp to confirm.</p>
+    </div>
+    <div id="receipt-paper"></div>
+    <div style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap;justify-content:center;" class="no-print">
+      <button class="btn btn-gold" onclick="downloadPDF()">📥 Download Receipt (PDF A5)</button>
+      <button class="btn btn-whatsapp" id="wa-btn">💬 Confirm on WhatsApp</button>
+      <button class="btn btn-outline" onclick="resetOrder()">🔄 Place New Order</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p><strong>🌶️ SPICE BLAZE</strong> – Hot & Spice Maassi</p>
+  <p style="margin-top:0.5rem;opacity:0.6;font-size:0.8rem;">© 2025 Spice Blaze. All Rights Reserved.</p>
+</footer>
+
+<script src="app.js"></script>
+<script>
+  let products = [];
+  let selectedItems = {}; // product_id -> qty
+  let currentOrder = null;
+
+  // Load products into selector
+  async function loadProductSelector() {
+    const sel = document.getElementById('product-selector');
+    const data = await apiCall('get_products');
+    if (data.error || !data.products?.length) { sel.innerHTML = '<p style="color:var(--mid-gray);">No products available.</p>'; return; }
+    products = data.products;
+    const icons = { 'Original': '🟡', 'Spicy': '🔴', 'BBQ': '🟤', 'Cheese': '🟠', 'Party': '🎉' };
+    sel.innerHTML = products.map(p => {
+      const icon = Object.entries(icons).find(([k]) => p.name.includes(k))?.[1] || '🥔';
+      return `
+      <div class="product-select-item" id="psi-${p.id}" onclick="toggleProduct(${p.id})">
+        <div class="psi-icon">${icon}</div>
+        <div class="psi-info">
+          <h4>${p.name}</h4>
+          <small>📦 ${p.weight}</small>
+        </div>
+        <div class="psi-price">LKR ${parseFloat(p.price).toFixed(2)}</div>
+        <div class="psi-qty" onclick="event.stopPropagation()" id="psi-qty-${p.id}" style="display:none;">
+          <button onclick="changeQty(${p.id}, -1)">−</button>
+          <input type="number" id="psi-input-${p.id}" value="1" min="1" max="99" style="width:32px;text-align:center;border:none;font-family:Nunito;font-weight:700;" oninput="updateQty(${p.id}, this.value)">
+          <button onclick="changeQty(${p.id}, 1)">+</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    // Pre-fill from cart if items exist
+    const cartItems = Cart.get();
+    cartItems.forEach(ci => {
+      const p = products.find(px => px.id === ci.product_id);
+      if (p) { toggleProduct(ci.product_id, ci.quantity); }
+    });
+  }
+
+  function toggleProduct(id, forceQty = null) {
+    const el = document.getElementById(`psi-${id}`);
+    const qtyEl = document.getElementById(`psi-qty-${id}`);
+    const inp = document.getElementById(`psi-input-${id}`);
+    if (selectedItems[id] && forceQty === null) {
+      delete selectedItems[id];
+      el.classList.remove('selected');
+      qtyEl.style.display = 'none';
+    } else {
+      const qty = forceQty || 1;
+      selectedItems[id] = qty;
+      if (inp) inp.value = qty;
+      el.classList.add('selected');
+      qtyEl.style.display = 'flex';
+    }
+    updateSummary();
+  }
+
+  function changeQty(id, delta) {
+    const inp = document.getElementById(`psi-input-${id}`);
+    const newQty = Math.max(1, (parseInt(inp.value) || 1) + delta);
+    inp.value = newQty;
+    selectedItems[id] = newQty;
+    updateSummary();
+  }
+  function updateQty(id, val) {
+    selectedItems[id] = Math.max(1, parseInt(val) || 1);
+    updateSummary();
+  }
+
+  function updateSummary() {
+    const items = document.getElementById('summary-items');
+    const ids = Object.keys(selectedItems).filter(id => selectedItems[id] > 0);
+    if (!ids.length) {
+      items.innerHTML = '<p style="color:var(--mid-gray);font-size:0.88rem;">No items selected yet.</p>';
+      document.getElementById('s-subtotal').textContent = 'LKR 0.00';
+      document.getElementById('s-delivery').textContent = 'LKR 200.00';
+      document.getElementById('s-total').textContent = 'LKR 200.00';
+      return;
+    }
+    let subtotal = 0;
+    items.innerHTML = ids.map(id => {
+      const p = products.find(px => px.id === parseInt(id));
+      if (!p) return '';
+      const line = p.price * selectedItems[id];
+      subtotal += line;
+      return `<div class="summary-item-line"><span>${p.name} ×${selectedItems[id]}</span><span>LKR ${line.toFixed(2)}</span></div>`;
+    }).join('');
+    const delivery = subtotal >= 1500 ? 0 : 200;
+    document.getElementById('s-subtotal').textContent = 'LKR ' + subtotal.toFixed(2);
+    document.getElementById('s-delivery').textContent = delivery === 0 ? '🎁 FREE' : 'LKR ' + delivery.toFixed(2);
+    document.getElementById('s-total').textContent = 'LKR ' + (subtotal + delivery).toFixed(2);
+  }
+
+  async function placeOrder() {
+    const name    = document.getElementById('cust-name').value.trim();
+    const email   = document.getElementById('cust-email').value.trim();
+    const phone   = document.getElementById('cust-phone').value.trim();
+    const address = document.getElementById('cust-address').value.trim();
+    const notes   = document.getElementById('cust-notes').value.trim();
+
+    const ids = Object.keys(selectedItems).filter(id => selectedItems[id] > 0);
+    if (!ids.length) { showToast('Please select at least one product', 'error'); return; }
+    if (!name)    { showToast('Please enter your name', 'error'); return; }
+    if (!phone)   { showToast('Please enter your phone number', 'error'); return; }
+    if (!address) { showToast('Please enter your delivery address', 'error'); return; }
+
+    const items = ids.map(id => ({ product_id: parseInt(id), quantity: selectedItems[id] }));
+    const btn = document.getElementById('place-order-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> Placing Order...';
+
+    const data = await apiCall('create_order', 'POST', {
+      customer_name: name, customer_email: email, customer_phone: phone,
+      customer_address: address, notes, items
+    });
+
+    btn.disabled = false;
+    btn.innerHTML = 'Place Order & Connect WhatsApp 🌶️';
+
+    if (data.error) { showToast(data.error, 'error'); return; }
+
+    currentOrder = {
+      order_id: data.order_id,
+      customer_name: name,
+      customer_email: email,
+      customer_phone: phone,
+      customer_address: address,
+      notes,
+      subtotal: data.subtotal,
+      delivery_fee: data.delivery_fee,
+      total: data.total,
+      items: data.items,
+      status: 'pending',
+      created_at: new Date().toISOString()
+    };
+
+    // Show receipt
+    document.getElementById('step-products').style.display = 'none';
+    document.getElementById('step-details').style.display = 'none';
+    document.getElementById('panel-summary').style.display = 'none';
+    document.getElementById('receipt-section').classList.add('show');
+
+    renderReceipt(currentOrder);
+    document.getElementById('wa-btn').onclick = () => window.open(data.whatsapp_url, '_blank');
+    Cart.clear();
+    showToast('Order placed! Connecting to WhatsApp...', 'success');
+    setTimeout(() => window.open(data.whatsapp_url, '_blank'), 1200);
+  }
+
+  function renderReceipt(order) {
+    const paper = document.getElementById('receipt-paper');
+    const date  = new Date(order.created_at).toLocaleDateString('en-GB', {day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    const itemRows = (order.items || []).map(i => `
+      <tr><td>${i.product_name}</td><td style="text-align:center;">${i.quantity}</td>
+      <td style="text-align:right;">LKR ${parseFloat(i.unit_price).toFixed(2)}</td>
+      <td style="text-align:right;font-weight:700;">LKR ${parseFloat(i.line_total).toFixed(2)}</td></tr>`).join('');
+    paper.innerHTML = `
+      <div class="receipt-header">
+        <h2>🌶️ SPICE BLAZE</h2>
+        <div style="color:var(--gold-lt);font-size:0.85rem;">HOT & SPICE MAASSI – Cassava Crisps</div>
+        <small>Tel: +94 77 123 4567 | spiceblaze@email.com</small>
+      </div>
+      <div class="receipt-order-id">
+        <div class="label">Order ID</div>
+        <div class="id">${order.order_id}</div>
+        <div style="font-size:0.78rem;color:var(--mid-gray);margin-top:4px;">${date}</div>
+      </div>
+      <div class="receipt-customer">
+        <div class="rc-row"><strong>👤 Name:</strong> ${order.customer_name}</div>
+        <div class="rc-row"><strong>📞 Phone:</strong> ${order.customer_phone}</div>
+        ${order.customer_email ? `<div class="rc-row"><strong>📧 Email:</strong> ${order.customer_email}</div>` : ''}
+        <div class="rc-row"><strong>📍 Address:</strong> ${order.customer_address}</div>
+        ${order.notes ? `<div class="rc-row"><strong>📝 Notes:</strong> ${order.notes}</div>` : ''}
+      </div>
+      <div class="receipt-items">
+        <table>
+          <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+          <tbody>${itemRows}</tbody>
+        </table>
+      </div>
+      <div class="receipt-totals">
+        <div class="rt-row"><span>Subtotal</span><span>LKR ${parseFloat(order.subtotal).toFixed(2)}</span></div>
+        <div class="rt-row"><span>Delivery</span><span>${parseFloat(order.delivery_fee) === 0 ? '🎁 FREE' : 'LKR ' + parseFloat(order.delivery_fee).toFixed(2)}</span></div>
+        <div class="rt-row grand"><span>💰 TOTAL</span><span>LKR ${parseFloat(order.total).toFixed(2)}</span></div>
+      </div>
+      <div style="text-align:center;margin-top:12px;">
+        <span class="badge badge-pending">Status: ${order.status?.toUpperCase()}</span>
+      </div>
+      <div class="receipt-footer-msg">
+        <strong>🙏 Thank you for your order!</strong>
+        <p>Your crisps will be freshly packed and delivered soon. Enjoy every bite!</p>
+      </div>`;
+  }
+
+  async function downloadPDF() {
+    if (!currentOrder) return;
+    await generateReceiptPDF(currentOrder);
+  }
+
+  function resetOrder() {
+    currentOrder = null;
+    selectedItems = {};
+    document.getElementById('step-products').style.display = '';
+    document.getElementById('step-details').style.display = '';
+    document.getElementById('panel-summary').style.display = '';
+    document.getElementById('receipt-section').classList.remove('show');
+    document.getElementById('cust-name').value = '';
+    document.getElementById('cust-email').value = '';
+    document.getElementById('cust-phone').value = '';
+    document.getElementById('cust-address').value = '';
+    document.getElementById('cust-notes').value = '';
+    loadProductSelector();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Load my orders if logged in
+  async function loadMyOrders() {
+    if (!Auth.isLoggedIn()) return;
+    const panel = document.getElementById('my-orders-panel');
+    panel.style.display = 'block';
+    const data = await apiCall('my_orders');
+    const list = document.getElementById('my-orders-list');
+    if (!data.orders?.length) { list.innerHTML = '<p style="color:var(--mid-gray);font-size:0.85rem;">No orders yet.</p>'; return; }
+    list.innerHTML = data.orders.slice(0, 5).map(o => `
+      <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <strong style="font-size:0.88rem;">#${o.order_id}</strong>
+          <span class="badge badge-${o.status}">${o.status}</span>
+        </div>
+        <div style="font-size:0.8rem;color:var(--mid-gray);">LKR ${parseFloat(o.total).toFixed(2)} · ${new Date(o.created_at).toLocaleDateString()}</div>
+      </div>`).join('');
+  }
+
+  // Prefill name/email if logged in
+  if (Auth.isLoggedIn() && Auth.user) {
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        const nameEl = document.getElementById('cust-name');
+        const emailEl = document.getElementById('cust-email');
+        if (nameEl && !nameEl.value) nameEl.value = Auth.user.name || '';
+        if (emailEl && !emailEl.value) emailEl.value = Auth.user.email || '';
+      }, 100);
+    });
+  }
+
+  loadProductSelector();
+  loadMyOrders();
+</script>
+</body>
+</html>

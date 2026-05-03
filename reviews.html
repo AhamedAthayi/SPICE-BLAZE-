@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reviews – Spice Blaze Cassava Crisps</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/x-icon" href="SPICE BLAZE.jpg">
+  <style>
+    .reviews-hero { background: linear-gradient(135deg, var(--crimson-dk), #3D0000); padding: 4rem 2rem 2rem; text-align: center; }
+    .reviews-hero h1 { color: var(--gold); font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .reviews-hero p  { color: rgba(255,255,255,0.75); }
+
+    .reviews-layout { max-width: 1100px; margin: 0 auto; padding: 3rem 2rem; display: grid; grid-template-columns: 1fr 380px; gap: 2.5rem; }
+    @media(max-width:880px){ .reviews-layout { grid-template-columns: 1fr; } }
+
+    /* Stats Bar */
+    .stats-bar { display: flex; gap: 2rem; background: #fff; border-radius: var(--radius); padding: 1.8rem; margin-bottom: 2rem; box-shadow: var(--shadow-sm); flex-wrap: wrap; align-items: center; }
+    .stat-avg { text-align: center; }
+    .stat-avg .avg-num { font-size: 3.5rem; font-weight: 900; font-family: 'Playfair Display', serif; color: var(--crimson-dk); line-height: 1; }
+    .stat-avg .avg-stars { font-size: 1.4rem; color: var(--gold); }
+    .stat-avg small { color: var(--mid-gray); font-size: 0.8rem; }
+    .stat-bars { flex: 1; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+    .bar-row .star-label { font-size: 0.82rem; font-weight: 700; color: var(--mid-gray); width: 36px; }
+    .bar-row .bar-track { flex: 1; height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; }
+    .bar-row .bar-fill { height: 100%; background: var(--gold); border-radius: 5px; transition: width 0.8s ease; }
+    .bar-row .bar-count { font-size: 0.78rem; color: var(--mid-gray); width: 24px; text-align: right; }
+
+    /* Review Cards */
+    .reviews-list { display: flex; flex-direction: column; gap: 1.2rem; }
+    .review-card { background: #fff; border-radius: var(--radius); padding: 1.8rem; box-shadow: var(--shadow-sm); border-left: 5px solid var(--gold); transition: transform 0.2s; }
+    .review-card:hover { transform: translateX(4px); }
+    .rc-header { display: flex; align-items: center; gap: 14px; margin-bottom: 1rem; }
+    .rc-avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--crimson), var(--crimson-lt)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 900; flex-shrink: 0; }
+    .rc-meta h4 { font-size: 0.95rem; margin-bottom: 2px; }
+    .rc-meta .stars { font-size: 0.95rem; color: var(--gold); }
+    .rc-meta .date { font-size: 0.75rem; color: var(--mid-gray); }
+    .review-title { font-size: 0.95rem; font-weight: 800; color: var(--crimson-dk); margin-bottom: 6px; }
+    .review-body  { font-size: 0.9rem; color: var(--mid-gray); line-height: 1.7; font-style: italic; }
+    .verified-badge { display: inline-flex; align-items: center; gap: 4px; background: #D4EDDA; color: #155724; padding: 3px 10px; border-radius: 50px; font-size: 0.72rem; font-weight: 800; margin-top: 8px; }
+
+    /* Write Review Form */
+    .write-review-panel { background: #fff; border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow-md); position: sticky; top: 90px; }
+    .write-review-panel h3 { font-size: 1.3rem; color: var(--crimson-dk); margin-bottom: 0.4rem; }
+    .write-review-panel p { font-size: 0.85rem; color: var(--mid-gray); margin-bottom: 1.5rem; }
+    .star-picker { display: flex; gap: 4px; margin-bottom: 1rem; }
+    .success-msg { background: #D4EDDA; border: 1px solid #C3E6CB; color: #155724; padding: 1rem 1.2rem; border-radius: var(--radius-sm); text-align: center; display: none; }
+    .success-msg.show { display: block; }
+
+    /* Filter */
+    .filter-bar { display: flex; gap: 0.7rem; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center; }
+    .filter-btn { padding: 7px 16px; border-radius: 50px; border: 2px solid var(--border); background: #fff; cursor: pointer; font-weight: 700; font-size: 0.82rem; font-family: 'Nunito', sans-serif; transition: all 0.2s; }
+    .filter-btn.active, .filter-btn:hover { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+
+    /* Pagination */
+    .pagination { display: flex; gap: 0.5rem; justify-content: center; margin-top: 2rem; flex-wrap: wrap; }
+    .pg-btn { padding: 8px 16px; border-radius: 8px; border: 2px solid var(--border); background: #fff; cursor: pointer; font-weight: 700; font-size: 0.85rem; font-family: 'Nunito', sans-serif; transition: all 0.2s; }
+    .pg-btn.active, .pg-btn:hover { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+    .pg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+<!-- NAV -->
+<nav class="navbar">
+  <div class="nav-logo">
+    <img src="1777753162276_SPICE_BLAZE__1_.jpg" alt="Spice Blaze" onerror="this.style.display='none'">
+    <span>SPICE BLAZE</span>
+  </div>
+  <div class="nav-links" id="nav-menu">
+    <a href="index.html">Home</a>
+    <a href="order.html">Order Now</a>
+    <a href="reviews.html" class="active">Reviews</a>
+    <a id="nav-login" href="login.html" class="btn-nav">Login</a>
+    <div class="nav-user" id="nav-user">
+      <span id="nav-username" style="color:var(--gold);font-weight:700;font-size:0.9rem;"></span>
+      <a href="#" onclick="logout()" class="btn btn-sm btn-outline" style="margin-left:8px;">Logout</a>
+    </div>
+  </div>
+  <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- HERO -->
+<div class="reviews-hero">
+  <h1>⭐ Customer Reviews</h1>
+  <p>Real opinions from real crisp lovers</p>
+</div>
+
+<div class="reviews-layout">
+  <!-- LEFT: REVIEWS -->
+  <div>
+    <!-- Rating Stats -->
+    <div class="stats-bar" id="stats-bar">
+      <div class="stat-avg">
+        <div class="avg-num" id="avg-rating">–</div>
+        <div class="avg-stars" id="avg-stars">☆☆☆☆☆</div>
+        <small id="total-reviews">0 reviews</small>
+      </div>
+      <div class="stat-bars" id="stat-bars"></div>
+    </div>
+
+    <!-- Filter -->
+    <div class="filter-bar">
+      <span style="font-weight:700;font-size:0.85rem;color:var(--mid-gray);">Filter:</span>
+      <button class="filter-btn active" onclick="filterReviews(0, this)">All</button>
+      <button class="filter-btn" onclick="filterReviews(5, this)">⭐ 5 Stars</button>
+      <button class="filter-btn" onclick="filterReviews(4, this)">⭐ 4 Stars</button>
+      <button class="filter-btn" onclick="filterReviews(3, this)">⭐ 3 Stars</button>
+      <button class="filter-btn" onclick="filterReviews(2, this)">⭐ 2 Stars</button>
+      <button class="filter-btn" onclick="filterReviews(1, this)">⭐ 1 Star</button>
+    </div>
+
+    <div class="reviews-list" id="reviews-list">
+      <div style="text-align:center;padding:2rem;color:var(--mid-gray);">
+        <div class="spinner" style="border-top-color:var(--crimson);border-color:rgba(139,0,0,0.2);margin:0 auto;"></div>
+        <p style="margin-top:1rem;">Loading reviews...</p>
+      </div>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+  <!-- RIGHT: WRITE REVIEW -->
+  <div>
+    <div class="write-review-panel">
+      <h3>✍️ Write a Review</h3>
+      <p>Share your experience with our Cassava Crisps!</p>
+
+      <div class="success-msg" id="review-success">
+        ✅ <strong>Thank you!</strong> Your review has been submitted and is pending approval.
+      </div>
+
+      <div id="review-form">
+        <div class="form-group">
+          <label>Your Name *</label>
+          <input type="text" id="r-name" placeholder="Nimal Perera" />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="r-email" placeholder="nimal@email.com" />
+        </div>
+        <div class="form-group">
+          <label>Order ID (optional)</label>
+          <input type="text" id="r-order-id" placeholder="e.g. SB250101ABCD" />
+        </div>
+        <div class="form-group">
+          <label>Your Rating *</label>
+          <div class="star-picker" id="star-picker"></div>
+          <input type="hidden" id="r-rating" value="0" />
+        </div>
+        <div class="form-group">
+          <label>Review Title</label>
+          <input type="text" id="r-title" placeholder="e.g. Absolutely Addictive!" />
+        </div>
+        <div class="form-group">
+          <label>Your Review *</label>
+          <textarea id="r-text" rows="4" placeholder="Tell us what you loved..."></textarea>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="submitReview()">
+          Submit Review ⭐
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p><strong>🌶️ SPICE BLAZE</strong> – Hot & Spice Maassi</p>
+  <p style="margin-top:0.5rem;opacity:0.6;font-size:0.8rem;">© 2025 Spice Blaze. All Rights Reserved.</p>
+</footer>
+
+<script src="app.js"></script>
+<script>
+  let allReviews = [];
+  let filteredReviews = [];
+  let currentPage = 1;
+  const PER_PAGE = 6;
+  let filterRating = 0;
+
+  async function loadReviews() {
+    const data = await apiCall('get_reviews');
+    allReviews = data.reviews || [];
+    filteredReviews = [...allReviews];
+    renderStats();
+    renderPage(1);
+  }
+
+  function renderStats() {
+    const total = allReviews.length;
+    const avg   = total ? allReviews.reduce((s, r) => s + r.rating, 0) / total : 0;
+    document.getElementById('avg-rating').textContent = avg.toFixed(1);
+    document.getElementById('avg-stars').textContent  = '★'.repeat(Math.round(avg)) + '☆'.repeat(5 - Math.round(avg));
+    document.getElementById('total-reviews').textContent = total + ' review' + (total !== 1 ? 's' : '');
+    const bars = document.getElementById('stat-bars');
+    bars.innerHTML = [5,4,3,2,1].map(s => {
+      const cnt = allReviews.filter(r => r.rating === s).length;
+      const pct = total ? (cnt / total) * 100 : 0;
+      return `<div class="bar-row">
+        <span class="star-label">${s}★</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <span class="bar-count">${cnt}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function filterReviews(rating, btn) {
+    filterRating = rating;
+    filteredReviews = rating ? allReviews.filter(r => r.rating === rating) : [...allReviews];
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderPage(1);
+  }
+
+  function renderPage(page) {
+    currentPage = page;
+    const list = document.getElementById('reviews-list');
+    const start = (page - 1) * PER_PAGE;
+    const paged = filteredReviews.slice(start, start + PER_PAGE);
+
+    if (!paged.length) {
+      list.innerHTML = '<div style="text-align:center;padding:3rem;color:var(--mid-gray);">No reviews found.</div>';
+      document.getElementById('pagination').innerHTML = '';
+      return;
+    }
+
+    list.innerHTML = paged.map(r => {
+      const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+      const initials = r.customer_name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2);
+      const date = new Date(r.created_at).toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'});
+      return `
+      <div class="review-card">
+        <div class="rc-header">
+          <div class="rc-avatar">${initials}</div>
+          <div class="rc-meta">
+            <h4>${r.customer_name}</h4>
+            <div class="stars">${stars}</div>
+            <div class="date">📅 ${date}</div>
+          </div>
+        </div>
+        ${r.title ? `<div class="review-title">${r.title}</div>` : ''}
+        <div class="review-body">"${r.review_text}"</div>
+        <span class="verified-badge">✔ Verified Customer</span>
+      </div>`;
+    }).join('');
+
+    // Pagination
+    const totalPages = Math.ceil(filteredReviews.length / PER_PAGE);
+    const pg = document.getElementById('pagination');
+    if (totalPages <= 1) { pg.innerHTML = ''; return; }
+    let pgHtml = `<button class="pg-btn" onclick="renderPage(${page-1})" ${page===1?'disabled':''}>← Prev</button>`;
+    for (let p = 1; p <= totalPages; p++) {
+      pgHtml += `<button class="pg-btn ${p===page?'active':''}" onclick="renderPage(${p})">${p}</button>`;
+    }
+    pgHtml += `<button class="pg-btn" onclick="renderPage(${page+1})" ${page===totalPages?'disabled':''}>Next →</button>`;
+    pg.innerHTML = pgHtml;
+  }
+
+  async function submitReview() {
+    const name   = document.getElementById('r-name').value.trim();
+    const email  = document.getElementById('r-email').value.trim();
+    const rating = parseInt(document.getElementById('r-rating').value);
+    const title  = document.getElementById('r-title').value.trim();
+    const text   = document.getElementById('r-text').value.trim();
+    const ordId  = document.getElementById('r-order-id').value.trim();
+
+    if (!name)   { showToast('Please enter your name', 'error'); return; }
+    if (!rating) { showToast('Please select a rating', 'error'); return; }
+    if (!text)   { showToast('Please write your review', 'error'); return; }
+
+    const data = await apiCall('submit_review', 'POST', {
+      customer_name: name, customer_email: email, rating, title,
+      review_text: text, order_id: ordId || null
+    });
+    if (data.error) { showToast(data.error, 'error'); return; }
+    document.getElementById('review-form').style.display = 'none';
+    document.getElementById('review-success').classList.add('show');
+    showToast('Review submitted! Thank you 🌟', 'success');
+  }
+
+  // Prefill if logged in
+  if (Auth.isLoggedIn() && Auth.user) {
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        const nameEl  = document.getElementById('r-name');
+        const emailEl = document.getElementById('r-email');
+        if (nameEl && !nameEl.value)  nameEl.value  = Auth.user.name  || '';
+        if (emailEl && !emailEl.value) emailEl.value = Auth.user.email || '';
+      }, 100);
+    });
+  }
+
+  initStarRating('star-picker', 'r-rating');
+  loadReviews();
+</script>
+</body>
+</html>
